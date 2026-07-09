@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Directory</title>
+    <style>
+        /* Base Page Setup */
+        body {
+            background-color: #000000; 
+            color: #e7e9ea;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+        }
+
+        /* Chrome-Style Search Bar Styling */
+        .search-wrapper {
+            width: 100%;
+            max-width: 600px; 
+            margin-bottom: 32px; 
+        }
+
+        .chrome-search {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 16px;
+            background-color: #202124; 
+            border: 1px solid #3c4043;
+            border-radius: 100px; 
+            color: #e8eaed;
+            box-sizing: border-box;
+            outline: none;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .chrome-search:focus {
+            background-color: #303134;
+            border-color: #1d9bf0; 
+        }
+
+        /* Single Grid Container holding all cards */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(220px, 1fr)); 
+            grid-template-rows: repeat(5, auto);                  
+            gap: 16px;                                            
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Individual Country Card */
+        .main {
+            background-color: #16181c; 
+            border: 1px solid #2f3336; 
+            border-radius: 16px;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .main:hover {
+            transform: translateY(-4px);
+            border-color: #1d9bf0; 
+        }
+
+        .namee {
+            display: flex;            
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: fit-content;
+            height: fit-content;
+            justify-self: center;
+            padding: 10px 10px;
+        }
+
+        .namee img {
+            border-radius: 50%; 
+            object-fit: cover;
+            border: 2px solid #2f3336;
+            margin-bottom: 12px;
+            width: 50px;         
+            height: 50px;
+        }
+
+        .namee h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            color: #ffffff;
+        }
+
+        /* Enforce readable text colors when background themes change */
+        .main-title { color: inherit; }
+
+        .namee h3 {
+            font-size: 13px;
+            font-weight: 500;
+            color: #71767b; 
+            margin: 4px 0;
+        }
+        button{
+            background-color: #202124; 
+            border: 1px solid #3c4043; 
+            color: white;  
+            padding: 10px 10px;
+            border-radius: 10px;
+            margin: 0 0 15px 10px; 
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+        button:hover{
+            transform: translateY(-4px);
+            border-color: #1d9bf0; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-wrapper">
+        <input type="text" id="searchBox" class="chrome-search" oninput="Search()" placeholder="Search countries...">
+    </div>
+    
+    <div class="class-btn">
+        <button onclick="resetBackground()">Change Background</button>
+        <button onclick="changeBackground()">Reset Background</button>
+        <button onclick="sortByName()">Sort by Name</button>
+        <button onclick="sortByPopulation()">Sort by Population</button>
+    </div>
+
+    <div id="result" class="grid-container"></div>
+
+    <script src="country.js"></script>
+    <script>
+        let myBody = document.getElementById('result');
+        let searchInput = document.getElementById('searchBox');
+        
+        let currentDisplayedCountries = [...countries];
+        
+        // Track whether light mode is currently active
+        let isLightMode = false;
+
+        function displayCountry(countryArray = countries) {
+            myBody.innerHTML = ""; 
+            
+            countryArray.forEach((country) => {
+                myBody.innerHTML += `
+                    <div class="main">
+                        <div class="namee">
+                            <img src="${country.flag || ''}" alt="${country.name} flag">
+                            <h2 class="main-title">${country.name}</h2>
+                            <h3>Capital: ${country.capital}</h3>
+                            <h3>Pop: ${Number(country.population).toLocaleString()}</h3>
+                            <h3>Languages: ${country.languages}</h3>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Make sure newly rendered cards get the right colors instantly
+            applyCardStyles();
+        } 
+
+        displayCountry(countries);
+
+        function Search() {
+            let searchValue = searchInput.value.trim().toLowerCase();
+            
+            let filteredCountries = countries.filter((country) => {
+                let nameMatch = country.name ? country.name.toLowerCase().includes(searchValue) : false;
+                let capitalMatch = country.capital ? country.capital.toLowerCase().includes(searchValue) : false;
+                return nameMatch || capitalMatch;
+            });
+            
+            currentDisplayedCountries = filteredCountries;
+            displayCountry(filteredCountries);
+        }
+
+        // Loop through all country cards, search bar, and buttons to invert styles
+        function applyCardStyles() {
+            let cards = document.querySelectorAll('.main');
+            let buttons = document.querySelectorAll('.class-btn button');
+            
+            cards.forEach(card => {
+                let title = card.querySelector('h2');
+                let subtextElements = card.querySelectorAll('h3');
+
+                if (isLightMode) {
+                    card.style.backgroundColor = '#f0f2f5';
+                    card.style.borderColor = '#ccd0d5';
+                    if (title) title.style.color = '#000000';
+                    subtextElements.forEach(h3 => h3.style.color = '#4f545c');
+                } else {
+                    card.style.backgroundColor = '#16181c';
+                    card.style.borderColor = '#2f3336';
+                    if (title) title.style.color = '#ffffff';
+                    subtextElements.forEach(h3 => h3.style.color = '#71767b');
+                }
+            });
+
+            // Handle Search Bar and Buttons inversion
+            if (isLightMode) {
+                searchInput.style.backgroundColor = '#f0f2f5';
+                searchInput.style.borderColor = '#ccd0d5';
+                searchInput.style.color = '#000000';
+                
+                buttons.forEach(btn => {
+                    btn.style.backgroundColor = '#f0f2f5';
+                    btn.style.borderColor = '#ccd0d5';
+                    btn.style.color = '#000000';
+                });
+            } else {
+                searchInput.style.backgroundColor = '#202124';
+                searchInput.style.borderColor = '#3c4043';
+                searchInput.style.color = '#e8eaed';
+
+                buttons.forEach(btn => {
+                    btn.style.backgroundColor = '#202124';
+                    btn.style.borderColor = '#3c4043';
+                    btn.style.color = '#ffffff';
+                });
+            }
+        }
+
+        // Triggered when "Reset Background" is pressed to switch back to Dark Mode
+        function changeBackground() {
+            if (document.body.style.backgroundColor === 'white') {
+                document.body.style.backgroundColor = '#000000';
+                document.body.style.color = '#e7e9ea';
+                
+                isLightMode = false;
+                applyCardStyles();
+            }
+        }
+
+        // Triggered when "Change Background" is pressed to switch to Light Mode
+        function resetBackground() {
+            document.body.style.backgroundColor = 'white';
+            document.body.style.color = '#000000';
+            
+            isLightMode = true;
+            applyCardStyles();
+        }
+
+    function sortByName() {
+    
+    currentDisplayedCountries.sort((a, b) => a.name.localeCompare(b.name));
+    
+    displayCountry(currentDisplayedCountries);
+}
+
+function sortByPopulation() {
+    currentDisplayedCountries.sort((a, b) => b.population - a.population);
+ 
+    displayCountry(currentDisplayedCountries);
+}
+    </script>
+</body>
+</html>
